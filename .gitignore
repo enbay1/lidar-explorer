@@ -4,3 +4,5 @@ terraform/*.tfstate.backup
 terraform/.terraform.lock.hcl
 .DS_Store
 *.swp
+package.json
+node_modules/

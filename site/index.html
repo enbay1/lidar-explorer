@@ -3,15 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LIDAR Explorer - US Elevation & Terrain Map</title>
-    <meta name="description" content="Explore USGS LIDAR elevation data across the United States. Interactive hillshade, slope, and aspect maps powered by 3DEP.">
-    <meta property="og:title" content="LIDAR Explorer">
-    <meta property="og:description" content="Interactive USGS LIDAR elevation map of the United States">
-    <meta property="og:type" content="website">
+    <title>LIDAR Explorer - US Point Cloud Browser</title>
+    <meta name="description" content="Browse USGS LIDAR point cloud data across the entire Continental US. Interactive 3D elevation data overlaid on maps.">
 
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-          crossorigin="">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.1.1/dist/maplibre-gl.css">
     <link rel="stylesheet" href="css/style.css">
 
     <!-- Google AdSense (replace ca-pub-XXXXXXXXXXXXXXXX with your publisher ID) -->
@@ -22,7 +17,11 @@
     <header id="header">
         <div class="header-content">
             <h1>LIDAR Explorer</h1>
-            <p class="tagline">USGS 3DEP Elevation Data</p>
+            <p class="tagline">USGS 3DEP Point Cloud Browser</p>
+        </div>
+        <div class="header-stats">
+            <span id="point-count">0</span> points loaded
+            &middot; <span id="project-count">0</span> projects in view
         </div>
         <div class="ad-slot ad-header">
             <ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px"
@@ -39,28 +38,41 @@
 
                 <fieldset>
                     <legend>Base Map</legend>
-                    <label><input type="radio" name="basemap" value="streets" checked> OpenStreetMap</label>
-                    <label><input type="radio" name="basemap" value="satellite"> Satellite Imagery</label>
+                    <label><input type="radio" name="basemap" value="streets" checked> Streets</label>
+                    <label><input type="radio" name="basemap" value="satellite"> Satellite</label>
                 </fieldset>
 
                 <fieldset>
-                    <legend>Overlays</legend>
-                    <label><input type="checkbox" id="overlay-hillshade" checked> Hillshade</label>
-                    <label><input type="checkbox" id="overlay-slope"> Slope</label>
-                    <label><input type="checkbox" id="overlay-aspect"> Aspect</label>
-                    <label><input type="checkbox" id="overlay-relief"> Shaded Relief</label>
+                    <legend>Point Size</legend>
+                    <input type="range" id="point-size-slider" min="1" max="8" value="2" step="0.5">
+                    <span id="point-size-value">2px</span>
                 </fieldset>
 
                 <fieldset>
-                    <legend>Overlay Opacity</legend>
-                    <input type="range" id="opacity-slider" min="0" max="100" value="60">
-                    <span id="opacity-value">60%</span>
+                    <legend>Point Opacity</legend>
+                    <input type="range" id="opacity-slider" min="10" max="100" value="80">
+                    <span id="opacity-value">80%</span>
                 </fieldset>
+
+                <fieldset>
+                    <legend>Max Points per Project</legend>
+                    <select id="max-points">
+                        <option value="500000">500K (fast)</option>
+                        <option value="2000000" selected>2M (balanced)</option>
+                        <option value="5000000">5M (detailed)</option>
+                        <option value="20000000">20M (high detail)</option>
+                    </select>
+                </fieldset>
+
+                <div class="info-panel" id="hover-info">
+                    <h3>Point Info</h3>
+                    <p>Hover over points for details</p>
+                </div>
 
                 <div class="info-panel">
-                    <h3>About</h3>
-                    <p>Elevation data from the USGS 3D Elevation Program (3DEP). Pan and zoom to explore terrain across the US.</p>
-                    <p><a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">Learn more about 3DEP</a></p>
+                    <h3>Coverage</h3>
+                    <p><span id="total-projects">0</span> LIDAR projects indexed across CONUS</p>
+                    <p id="visible-projects-list" style="font-size:0.75rem; max-height:150px; overflow-y:auto; margin-top:6px;"></p>
                 </div>
             </div>
 
@@ -84,12 +96,14 @@
                  data-ad-slot="FOOTER_SLOT_ID"></ins>
             <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
         </div>
-        <p>&copy; 2026 LIDAR Explorer. Elevation data courtesy of <a href="https://www.usgs.gov/" target="_blank" rel="noopener">USGS</a>.</p>
+        <p>&copy; 2026 LIDAR Explorer. Point cloud data courtesy of <a href="https://www.usgs.gov/" target="_blank" rel="noopener">USGS 3DEP</a> via AWS Open Data.</p>
     </footer>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-            crossorigin=""></script>
+    <script src="https://unpkg.com/maplibre-gl@4.1.1/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/deck.gl@9.0.16/dist.min.js"></script>
+    <script src="https://unpkg.com/@loaders.gl/core@4.2.2/dist/dist.min.js"></script>
+    <script src="https://unpkg.com/@loaders.gl/las@4.2.2/dist/dist.min.js"></script>
+    <script src="js/ept-loader.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>
